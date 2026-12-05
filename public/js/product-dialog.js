@@ -102,6 +102,5 @@
             detail: { slug: p.slug, unit: v, qty: qty }
         }));
         dlg.close();
-        showToast(p.name + ' ditambahkan: ' + qty + ' × ' + label(v));
     });
 })();

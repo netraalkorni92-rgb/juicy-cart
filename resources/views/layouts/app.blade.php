@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="id">
 <head>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="cart-url" content="{{ route('keranjang.store') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Juicy Cart')</title>
@@ -27,16 +29,19 @@
 
             <nav class="nav" aria-label="Menu utama">
                 <a href="{{ url('/katalog') }}" class="{{ request()->is('katalog') ? 'is-active' : '' }}">Katalog</a>
-                <a href="#">Lacak pesanan</a>
-                <a href="#">Riwayat</a>
+                <a href="{{ route('lacak') }}" class="{{ request()->routeIs('lacak') ? 'is-active' : '' }}">Lacak pesanan</a>
+                <a href="{{ route('riwayat') }}" class="{{ request()->routeIs('riwayat') ? 'is-active' : '' }}">Riwayat</a>
             </nav>
 
             <div class="header-actions">
-                <a class="icon-btn" href="#" aria-label="Akun">
+               <a class="icon-btn {{ request()->routeIs('akun*') ? 'is-active' : '' }}" href="{{ route('akun') }}" aria-label="Akun">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>
                 </a>
-                <a class="icon-btn" href="#" aria-label="Keranjang">
+
+                     @php $cartCount = collect(session('cart', []))->sum('qty'); @endphp
+                <a class="icon-btn {{ request()->routeIs('keranjang') ? 'is-active' : '' }}" href="{{ route('keranjang') }}" aria-label="Keranjang, {{ $cartCount }} barang">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+                    <span class="cart-badge" data-cart-count @if (!$cartCount) hidden @endif>{{ $cartCount }}</span>
                 </a>
             </div>
         </div>
@@ -46,6 +51,8 @@
         @yield('content')
     </main>
 
+    @stack('scripts')
+    <script src="{{ asset('js/cart.js') }}" defer></script>
     <script src="{{ asset('js/banner-carousel.js') }}" defer></script>
     <script src="{{ asset('js/banner-carousel.js') }}" defer></script>
     <script src="{{ asset('js/product-dialog.js') }}" defer></script>
